@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph Sourcing
+        A["Apollo company search"]
+        B["Company CSV"]
+        A --> B
+    end
+
+    subgraph Company_Enrichment["Clay — Company Table"]
+        C["Raw company records"]
+        D["Clean company name"]
+        E["Normalized company domain"]
+        F["Company lookup fields<br/>LinkedIn, location, firmographics"]
+        C --> D --> E --> F
+    end
+
+    subgraph People_Discovery["Clay — Find People"]
+        G["Company-linked people search"]
+        H["130 discovered people"]
+        G --> H
+    end
+
+    subgraph Email_Pilot["Email enrichment pilot"]
+        I["50 selected contacts"]
+        J["Work-email waterfall"]
+        K["Findymail validation"]
+        I --> J --> K
+    end
+
+    subgraph Final_Output["Final output"]
+        L["Curated 28-record<br/>Decision Makers masterlist"]
+        M["Google Sheets"]
+        L --> M
+    end
+
+    B --> C
+    F --> G
+    H --> I
+    K --> L

@@ -1,0 +1,21 @@
+flowchart TD
+    A["Apollo<br/>Company prospecting"] --> B["CSV export"]
+    B --> C["Clay: Company Table"]
+    C --> D["Clean company names<br/>Normalize domains"]
+    D --> E["Company lookup / enrichment"]
+    E --> F["Clay: Find People"]
+    F --> G["130 people discovered"]
+    G --> H["Select 50-contact pilot"]
+    H --> I["Work-email waterfall"]
+    I --> J["Findymail email validation"]
+    J --> K["Review and curate records"]
+    K --> L["Decision Makers masterlist<br/>28 records"]
+    L --> M["Google Sheets"]
+    M --> N["GitHub documentation<br/>and portfolio showcase"]
+
+    classDef source fill:#e8f1ff,stroke:#3867a8,color:#152b4f
+    classDef process fill:#eef7ee,stroke:#4f8a55,color:#18351c
+    classDef output fill:#fff4df,stroke:#b17b22,color:#4a3210
+    class A,B source
+    class C,D,E,F,H,I,J,K process
+    class G,L,M,N output
