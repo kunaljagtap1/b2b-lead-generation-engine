@@ -1,109 +1,152 @@
 # B2B Lead Generation Engine
 
-> A no-code B2B prospecting workflow that turns an ICP-defined company list into a curated decision-maker masterlist using Apollo, Clay, Findymail and Google Sheets.
+A no-code prospecting workflow built in Clay to move from a filtered company list to a reviewed list of relevant decision-makers.
 
-## Overview
-This project demonstrates how a GTM Engineer can connect company sourcing, data normalization, people discovery, email enrichment, validation and structured handoff into one repeatable workflow.
+The workflow uses Apollo for company sourcing, Clay for cleanup and people discovery, Findymail for email validation, and Google Sheets for the final handoff.
 
-The system answers: which companies fit the initial targeting criteria; can company records be standardized; which people hold relevant roles; which contacts can enter a credit-conscious enrichment pilot; and how can reviewed records be handed off cleanly?
+## Why I built this
 
-**Scope:** Portfolio workflow demonstration using a fictional HR/recruitment SaaS use case. It is not a production campaign, and no outreach-performance or revenue claims are made.
+A company export is only a starting point. Before a sales team can use it, the records need to be cleaned, the right people need to be identified, and contact data needs to be checked.
 
-## Business problem
-A raw prospect list is not yet a usable GTM asset. Sales teams need clean account records, relevant people, checked contact data and a consistent handoff format. This project builds that foundation while controlling enrichment spend.
+I built this workflow to connect those steps while keeping the email-enrichment work within a defined credit budget.
 
-## Target ICP
+This is a portfolio workflow demonstration using a fictional HR and recruitment SaaS targeting scenario. It is not a live outbound campaign.
+
+## Target account profile
 
 | Attribute | Target |
 |---|---|
 | Geography | United States and United Kingdom |
 | Company categories | IT services and software |
 | Employee bands | 11–50 and 51–200 |
-| Target personas | Founders, CEOs, HR leaders/managers, Talent Acquisition leaders |
+| Target roles | Founders, CEOs, HR leaders and Talent Acquisition leaders |
 
-The ICP describes the intended search criteria. Individual records should still be checked against their actual company attributes before outreach.
+These filters define the initial search. They do not prove that every company returned is a strong fit; individual records still need review.
 
-## Solution architecture
+## Workflow at a glance
 
-~~~mermaid
+```mermaid
 flowchart TD
- A["Apollo company prospecting"] --> B["Company CSV export"]
- B --> C["Clay company table"]
- C --> D["Clean names and normalize domains"]
- D --> E["Company enrichment / lookup"]
- E --> F["Clay Find People"]
- F --> G["130 discovered people"]
- G --> H["Select 50-contact pilot"]
- H --> I["Work-email waterfall"]
- I --> J["Findymail validation"]
- J --> K["Review and curate"]
- K --> L["28-record decision-maker masterlist"]
- L --> M["Google Sheets handoff"]
-~~~
+    A["Apollo: company search"] --> B["Export company list"]
+    B --> C["Clay: clean company records"]
+    C --> D["Normalize company domains"]
+    D --> E["Enrich company details"]
+    E --> F["Clay: find relevant people"]
+    F --> G["130 people discovered"]
+    G --> H["Select 50 for email pilot"]
+    H --> I["Work-email enrichment"]
+    I --> J["Findymail validation"]
+    J --> K["Review selected records"]
+    K --> L["28-record decision-maker list"]
+    L --> M["Google Sheets handoff"]
+```
 
-## GTM workflow
-1. **Source accounts:** Find companies in Apollo using target geography, industry and employee bands.
-2. **Preserve source data:** Import the export into Clay and retain the original table.
-3. **Normalize company data:** Clean company names and isolate normalized domains.
-4. **Enrich accounts:** Use company lookup/enrichment to supplement account attributes.
-5. **Discover personas:** Run Clay Find People for founder, executive, HR and talent acquisition roles.
-6. **Run a bounded email pilot:** Apply the work-email waterfall to the first 50 contacts, not the full 130-person table.
-7. **Validate:** Use Findymail to validate the resulting email records.
-8. **Curate and hand off:** Review the output and organize selected records in Google Sheets.
+## How the workflow was run
+
+### 1. Source companies
+
+I used Apollo to find companies matching the target geography, company categories and employee bands, then exported the results for further processing.
+
+### 2. Clean and enrich company records
+
+The company export was brought into Clay. I kept the source data separate, cleaned company names, normalized website domains and used company lookup fields to add context such as firmographics, location and LinkedIn URLs.
+
+The normalized domain acts as the main key for connecting company records to people.
+
+### 3. Find relevant people
+
+I used Clay's Find People workflow to look for roles connected to the target buying group:
+
+- Founder and CEO
+- HR leadership and HR management
+- Talent Acquisition leadership
+
+This stage returned 130 people associated with the company list.
+
+### 4. Run a limited email-enrichment pilot
+
+Rather than running email enrichment across all 130 people, I selected 50 contacts for a smaller pilot. The work-email waterfall was followed by Findymail validation.
+
+The pilot was deliberately limited to manage credit usage. The 200-credit figure discussed during planning was a budget allocation, not a measured usage total.
+
+### 5. Review and prepare the handoff
+
+The final Google Sheets masterlist contains 28 selected decision-maker records. The 28 records are a curated output; they should not automatically be described as 28 verified email addresses. The actual validation-status field is the source of truth for email status.
 
 ## Results
 
-| Workflow stage | Observed result |
+| Workflow stage | Observed count |
 |---|---:|
-| Company Table | 49 company rows |
-| Find People table | 130 people discovered |
-| Email-waterfall pilot | 50 contacts |
-| Decision Makers masterlist | 28 records |
+| Company table | 49 rows |
+| People discovered | 130 |
+| Email-enrichment pilot | 50 contacts |
+| Final decision-maker masterlist | 28 records |
 
-These are stage-specific counts, not a single conversion funnel. The 28 masterlist records must not be described as 28 verified emails unless actual validation-status values support that statement.
+These counts describe different stages of the workflow, not one conversion funnel. The 50-contact pilot was a subset of the 130 people discovered.
 
 ## Data model
-- **Company layer:** company name, cleaned name, employee count, industry, website/domain, LinkedIn company URL and geography.
-- **People layer:** name, title, personal LinkedIn URL, company association and available contact fields.
-- **Handoff layer:** selected contact identity, role, company, domain, LinkedIn references, work email and validation status.
 
-## Tools and technology
-- **Apollo:** initial company sourcing and export.
-- **Clay:** cleanup, domain normalization, company lookup, people discovery and email waterfall.
-- **Findymail:** email validation.
-- **Google Sheets:** reviewed decision-maker masterlist.
-- **GitHub / Mermaid:** technical documentation and architecture.
-- **Canva / LinkedIn:** portfolio communication assets.
+The workflow has three practical data layers:
 
-## Credit-conscious design
-The email waterfall was intentionally limited to 50 of the 130 discovered people because of the available credit budget. The 200-credit allocation discussed during planning was a budget plan, not an audited actual-usage report.
+| Layer | Main fields |
+|---|---|
+| Company | Company name, cleaned name, domain, industry, employee count, geography and LinkedIn URL |
+| Person | Name, title, LinkedIn URL, company association and available email fields |
+| Handoff | Selected contact, role, company, work email and validation status |
 
-## Limitations and assumptions
-- Email enrichment was not run across all 130 people.
-- The final 28-row masterlist is curated output; it does not prove all 130 people had email addresses.
-- Email validity must be reported from the actual validation field, not inferred from the presence of an email.
-- No campaign, reply-rate, meeting, pipeline or revenue outcomes were measured.
-- ICP filters are sourcing criteria, not proof that every record is a perfect fit.
+The normalized company domain is the preferred matching key. Original source fields should be retained where possible so that changes can be checked.
+
+More detail: [Data model](docs/data-model.md).
+
+## Tools used
+
+| Tool | How it was used |
+|---|---|
+| Apollo | Initial company sourcing |
+| Clay | Company cleanup, enrichment, people discovery and email workflow |
+| Findymail | Email validation |
+| Google Sheets | Reviewed decision-maker handoff |
+| Mermaid | Workflow and data-relationship diagrams |
 
 ## What this project demonstrates
-Multi-stage B2B prospecting workflow design; company data cleanup and domain normalization; company-to-person association; persona-based contact discovery; credit-aware enrichment; validation-aware handoff and honest reporting.
 
-## Future improvements
-1. Expand email enrichment to additional contacts when credits are available.
-2. Add explicit ICP-fit and disqualification-reason fields.
-3. Add repeatable QA checks for domains, role relevance and geography.
-4. Quantify email-validation categories from the full export.
-5. Add CRM routing and a documented outreach handoff.
+- Building a multi-step prospecting process across separate GTM tools.
+- Cleaning company records and using normalized domains to connect data.
+- Finding people based on a defined set of buyer roles.
+- Limiting enrichment to a controlled sample instead of spending credits across the full list.
+- Keeping email availability separate from email validation.
+- Preparing a structured list that another GTM team member can review.
+
+## Limitations
+
+- Email enrichment was run on 50 of the 130 discovered people, not the full people table.
+- The 28 final records are curated selections; their email status must be read from the validation field.
+- The initial ICP filters are sourcing criteria, not proof of fit for every company.
+- No outbound campaign was run, so there are no reply, meeting, pipeline or revenue results to report.
+- Provider coverage and enrichment results can be incomplete or out of date.
+
+See [Validation and limitations](docs/validation-and-limitations.md).
+
+## What I would improve next
+
+1. Add explicit ICP-fit and disqualification reasons at the company level.
+2. Store the source and validation status for each contact field.
+3. Expand the email pilot in measured batches after checking credit cost.
+4. Add repeatable checks for domain quality, role relevance and geography.
+5. Document a CRM handoff step once the target CRM and required fields are defined.
 
 ## Repository guide
+
 - [Workflow diagram](workflow.mmd)
 - [Data architecture](data-architecture.mmd)
 - [Data model](docs/data-model.md)
 - [Validation and limitations](docs/validation-and-limitations.md)
-- [Screenshot guidance](docs/screenshots/README.md)
+- [Screenshot capture guidance](docs/screenshots/README.md)
 
 ## Privacy
-Do not publish personal emails, phone numbers or private prospect-level information. Use redacted screenshots and small, anonymized samples where necessary.
+
+Do not commit personal email addresses, phone numbers or private prospect details. Screenshots and sample exports should be redacted before they are added to this public repository.
 
 ---
-**Project:** GTM Engineering Portfolio — Project 01
+
+**Project 01 · GTM Engineering Portfolio**
